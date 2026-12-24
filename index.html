@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b66c3" />
+  <title>Obby Parkour — Roblox 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Builder+Sans:wght@400;600;700&family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="game-root">
+    <canvas id="gameCanvas" aria-label="Obby Parkour 3D"></canvas>
+
+    <!-- WebGL fallback -->
+    <div id="webglError" class="modal-backdrop hidden">
+      <div class="rbx-modal">
+        <h2>WebGL topilmadi</h2>
+        <p>Brauzeringizda 3D (WebGL) va internet aloqasi yoqilganligini tekshiring.</p>
+      </div>
+    </div>
+
+    <!-- ===== AUTHENTIC ROBLOX COREGUI HUD ===== -->
+    <div id="hud" class="hud hidden">
+      <!-- Top-left Roblox button cluster -->
+      <div class="core-top-left">
+        <button id="menuBtn" class="core-icon-btn rbx-logo-btn" type="button" title="Menyu (Esc)">
+          <span class="rbx-tilt-square"></span>
+        </button>
+        <button id="muteBtn" class="core-icon-btn" type="button" title="Ovoz (M)">
+          <svg id="iconSoundOn" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+            <path d="M19 5a10 10 0 0 1 0 14"></path>
+          </svg>
+          <svg id="iconSoundOff" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button id="resetBtn" class="core-icon-btn" type="button" title="Checkpointga qaytish (R)">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <polyline points="3 3 3 8 8 8"></polyline>
+          </svg>
+        </button>
+        <button id="shiftLockBtn" class="core-icon-btn" type="button" title="Shift Lock kamera (Shift)">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="4"></circle>
+            <line x1="12" y1="2" x2="12" y2="6"></line>
+            <line x1="12" y1="18" x2="12" y2="22"></line>
+            <line x1="2" y1="12" x2="6" y2="12"></line>
+            <line x1="18" y1="12" x2="22" y2="12"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Top-center Obby Stage Bar -->
+      <div class="stage-bar">
+        <div class="stage-pill">
+          <span class="stage-pill-label">STAGE</span>
+          <strong id="stageNum" class="stage-pill-num mono">1 / 12</strong>
+        </div>
+        <div class="progress-wrap" aria-hidden="true">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+        <div class="stat-chip gold">
+          <span class="chip-coin"></span>
+          <strong id="coinCount" class="mono">0</strong>
+        </div>
+        <div class="stat-chip">
+          <span class="chip-clock">⏱</span>
+          <strong id="timerText" class="mono">00:00.0</strong>
+        </div>
+      </div>
+
+      <!-- Top-right Roblox PlayerList Leaderboard -->
+      <aside id="leaderboard" class="rbx-leaderboard">
+        <div class="lb-head">
+          <span>O‘yinchilar</span>
+          <span>Stage</span>
+          <span>Tanga</span>
+        </div>
+        <div class="lb-row me">
+          <span class="lb-name">
+            <span class="lb-dot"></span>
+            bilol3103
+          </span>
+          <strong id="lbStage" class="mono">1</strong>
+          <strong id="lbCoins" class="mono">0</strong>
+        </div>
+        <div class="lb-foot">
+          <span>Qulash: <strong id="lbDeaths" class="mono">0</strong></span>
+          <span>Rekord: <strong id="lbBest" class="mono">—</strong></span>
+        </div>
+      </aside>
+
+      <!-- Left-side Quick Action Buttons (classic Obby icons) -->
+      <div class="side-actions">
+        <button id="shopOpenBtn" class="side-btn" type="button">
+          <span class="side-ico">👕</span>
+          <span>Skin</span>
+        </button>
+        <button id="trailBtn" class="side-btn" type="button">
+          <span class="side-ico">✨</span>
+          <span>Trail</span>
+        </button>
+      </div>
+
+      <!-- Shift-Lock Center Reticle -->
+      <div id="shiftReticle" class="shift-reticle hidden" aria-hidden="true"></div>
+
+      <!-- Checkpoint Toast -->
+      <div id="toast" class="rbx-toast hidden" role="status"></div>
+
+      <!-- Stage Banner -->
+      <div id="stageBanner" class="stage-banner hidden" aria-hidden="true">
+        <span id="bannerSub">CHECKPOINT SAQLANDI</span>
+        <h2 id="bannerTitle">STAGE 2</h2>
+      </div>
+
+      <!-- Bottom-center Authentic Roblox Backpack Hotbar -->
+      <div class="hotbar" role="toolbar" aria-label="Jihozlar">
+        <button id="slotGravity" class="hotbar-slot" type="button" data-slot="gravity" title="Gravity Coil (1)">
+          <span class="slot-key">1</span>
+          <span class="slot-art coil-blue">🌀</span>
+          <span class="slot-name">Gravity</span>
+        </button>
+        <button id="slotSpeed" class="hotbar-slot" type="button" data-slot="speed" title="Speed Coil (2)">
+          <span class="slot-key">2</span>
+          <span class="slot-art coil-red">⚡</span>
+          <span class="slot-name">Speed</span>
+        </button>
+        <button id="slotReset" class="hotbar-slot" type="button" title="Checkpoint (3 / R)">
+          <span class="slot-key">3</span>
+          <span class="slot-art">🚩</span>
+          <span class="slot-name">Reset</span>
+        </button>
+      </div>
+
+      <!-- Mobile Touch Controls (Roblox style) -->
+      <div id="touchLayer" class="touch-layer hidden" aria-hidden="true">
+        <div id="joyZone" class="joy-zone">
+          <div class="joy-outer">
+            <div id="joyKnob" class="joy-knob"></div>
+          </div>
+        </div>
+        <div id="lookZone" class="look-zone"></div>
+        <button id="touchJumpBtn" class="rbx-jump-btn" type="button">
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor">
+            <path d="M12 4l-8 9h5v7h6v-7h5z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- ===== START / TITLE SCREEN (over crisp sunlit 3D Roblox world) ===== -->
+    <section id="startScreen" class="start-screen">
+      <div class="title-card">
+        <div class="rbx-badge">
+          <span class="rbx-mini-sq"></span>
+          <span>ROBLOX 3D EXPERIENCE</span>
+        </div>
+
+        <h1 class="obby-title">
+          OBBY
+          <span>PARKOUR</span>
+        </h1>
+        <p class="obby-sub">
+          12 ta klassik 3D bosqich: kamalak bloklar, lava, aylanuvchi to‘sinlar, shisha ko‘prik, tramplinlar, Gravity &amp; Speed Coil va Winner Finish!
+        </p>
+
+        <div class="title-stats">
+          <div class="t-stat">
+            <span>ENG YAXSHI VAQT</span>
+            <strong id="menuBestTime" class="mono">—</strong>
+          </div>
+          <div class="t-stat">
+            <span>TANGALAR</span>
+            <strong id="menuTotalCoins" class="mono">0</strong>
+          </div>
+          <div class="t-stat">
+            <span>BOSQICHLAR</span>
+            <strong class="mono">12</strong>
+          </div>
+        </div>
+
+        <div class="title-btns">
+          <button id="playBtn" class="rbx-play-btn" type="button">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+              <polygon points="6 4 20 12 6 20 6 4"></polygon>
+            </svg>
+            <span>O‘YNA</span>
+          </button>
+          <button id="menuShopBtn" class="rbx-sec-btn" type="button">👕 Avatar</button>
+        </div>
+
+        <div class="controls-row">
+          <span><kbd>WASD</kbd> Yurish</span>
+          <span><kbd>Space</kbd> Sakrash</span>
+          <span><kbd>1</kbd><kbd>2</kbd> Coil</span>
+          <span><kbd>Sichqoncha</kbd> Kamera</span>
+          <span><kbd>Shift</kbd> Lock</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== AUTHENTIC ROBLOX ESC / PAUSE MENU ===== -->
+    <section id="pauseScreen" class="modal-backdrop hidden">
+      <div class="rbx-modal esc-modal">
+        <div class="esc-header">
+          <span class="rbx-mini-sq"></span>
+          <h2>Obby Parkour</h2>
+          <span class="esc-sub">Stage <strong id="pauseStage">1</strong> / 12 • <strong id="pauseTime" class="mono">00:00.0</strong></span>
+        </div>
+        <div class="esc-btns">
+          <button id="resumeBtn" class="esc-btn primary" type="button">Davom etish (Resume)</button>
+          <button id="escResetBtn" class="esc-btn" type="button">Qahramonni qaytarish (Reset)</button>
+          <button id="escRestartBtn" class="esc-btn" type="button">Boshidan boshlash</button>
+          <button id="escLeaveBtn" class="esc-btn danger" type="button">Chiqish (Bosh menyu)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== AVATAR / SKIN SHOP ===== -->
+    <section id="shopScreen" class="modal-backdrop hidden">
+      <div class="rbx-modal shop-modal">
+        <div class="shop-head">
+          <div>
+            <span class="shop-kicker">AVATAR DO‘KONI</span>
+            <h2>Qahramon tanlash</h2>
+          </div>
+          <button id="closeShopBtn" class="close-x" type="button">✕</button>
+        </div>
+        <div class="wallet-pill">
+          <span class="chip-coin"></span>
+          <span>Sizda: <strong id="shopCoins" class="mono">0</strong> tanga</span>
+        </div>
+        <div id="skinGrid" class="skin-grid"></div>
+      </div>
+    </section>
+
+    <!-- ===== WINNER / VICTORY SCREEN ===== -->
+    <section id="winScreen" class="modal-backdrop hidden">
+      <div class="rbx-modal win-modal">
+        <div id="winRecordTag" class="record-badge hidden">🏆 YANGI REKORD!</div>
+        <span class="win-kicker">WINNER ISLAND</span>
+        <h2 class="win-title">TABRIKLAYMIZ!</h2>
+        <div id="winStars" class="win-stars">⭐⭐⭐</div>
+        <div class="win-grid">
+          <div class="w-box"><span>Vaqt</span><strong id="winTime" class="mono">00:00.0</strong></div>
+          <div class="w-box"><span>Rekord</span><strong id="winBest" class="mono">00:00.0</strong></div>
+          <div class="w-box"><span>Tangalar</span><strong id="winCoins" class="mono">0</strong></div>
+          <div class="w-box"><span>Qulash</span><strong id="winDeaths" class="mono">0</strong></div>
+        </div>
+        <div class="esc-btns">
+          <button id="playAgainBtn" class="rbx-play-btn full" type="button">QAYTA O‘YNASH</button>
+          <button id="winMenuBtn" class="esc-btn" type="button">Bosh menyu</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
